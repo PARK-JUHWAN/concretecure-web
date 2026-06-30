@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="Nckr8u7FdG3YoSaB23-Y5gRsXuLk-5Z3EjmR8eEfrkk" />
+<title>Concrete Cure — Form Removal & Strength Timeline Calculator</title>
+<meta name="description" content="Know when to strip forms, walk on, and drive on a concrete pour. Temperature-maturity (Nurse-Saul) strength timeline by PSI, cement type, thickness, and local weather. Free concrete cure calculator for iOS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Concrete Cure — Form Removal & Strength Timeline">
+<meta property="og:description" content="Maturity-method strength timeline for concrete: strip forms, walk, drive, and full strength based on local temperature. Built for contractors and DIYers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A1628;
+  --surface: #111f38;
+  --border: #1e3154;
+  --text: #e8eaed;
+  --text-dim: #8b919a;
+  --accent: #4A9EFF;
+  --accent-glow: rgba(74, 158, 255, 0.15);
+  --green: #34d399;
+  --yellow: #F5C842;
+  --red: #f87171;
+  --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 0;
+  background: rgba(10, 22, 40, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text);
+}
+
+nav a.nav-link {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+nav a.nav-link:hover { color: var(--text); }
+
+.hero {
+  padding: 160px 0 100px;
+  text-align: center;
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge-pill {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+h1 span { color: var(--accent); }
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0A1628;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--text-dim);
+  background: var(--surface);
+}
+
+.demo-section { padding: 80px 0; }
+
+.section-label {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 32px;
+  margin-bottom: 48px;
+}
+
+.dose-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.dose-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.param-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.param-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.param-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.param-current {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.param-arrow {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.param-target {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.dose-result {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.dose-result strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.disclaimer-small {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+.features-section { padding: 80px 0; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  transition: border-color 0.3s;
+}
+
+.feature-card:hover { border-color: var(--accent); }
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--accent);
+}
+
+.feature-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.brands-section { padding: 80px 0; }
+
+.brands-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.brand-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.how-section { padding: 80px 0; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.step { text-align: center; }
+
+.step-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0A1628;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.step h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.step p { font-size: 14px; color: var(--text-dim); }
+
+.cta-section { padding: 80px 0; text-align: center; }
+.cta-section h2 { margin-bottom: 16px; }
+.cta-section p { color: var(--text-dim); margin-bottom: 32px; font-size: 16px; }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+  text-align: center;
+}
+
+footer p { font-size: 13px; color: var(--text-dim); }
+
+footer a { color: var(--text-dim); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .steps { grid-template-columns: 1fr; gap: 32px; }
+  .hero { padding: 130px 0 60px; }
+  h2 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A1628" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-5 4 3 4-6 6 5"/><path d="M3 21h18"/></svg>
+      </div>
+      <span class="logo-text">Concrete Cure</span>
+    </a>
+    <a class="nav-link" href="mailto:naruto0414@gmail.com">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="badge-pill">Concrete Strength Timeline for iOS</div>
+    <h1>Strip forms<br><span>at the right time</span></h1>
+    <p class="hero-sub">A temperature-maturity timeline that tells you when a pour is strong enough to strip forms, walk on, drive on, and load — based on your mix and your local weather, not the calendar.</p>
+    <div class="cta-row">
+      <a href="#" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        App Store
+      </a>
+      <a href="#features" class="btn btn-outline">Learn More ↓</a>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">Example Timeline</p>
+    <h2>Know the moment, not the myth</h2>
+    <div class="dose-card">
+      <div class="dose-row">
+        <div class="param-block">
+          <div class="param-label">Slab · 4000 PSI · Type I · 4 in · 70°F</div>
+          <div class="param-values">
+            <span class="param-current">Strip forms</span>
+            <span class="param-arrow">50% strength</span>
+            <span class="param-target">~67 hr</span>
+          </div>
+          <div class="dose-result">Reached after <strong>about 3 days</strong> at this temperature</div>
+        </div>
+        <div class="param-block">
+          <div class="param-label">Same slab · 40°F average</div>
+          <div class="param-values">
+            <span class="param-current">Strip forms</span>
+            <span class="param-arrow">50% strength</span>
+            <span class="param-target">~315 hr</span>
+          </div>
+          <div class="dose-result">Cold weather stretches it to <strong>about 13 days</strong></div>
+        </div>
+        <div class="param-block">
+          <div class="param-label">Driveway · vehicle traffic · 70°F</div>
+          <div class="param-values">
+            <span class="param-current">Drive on it</span>
+            <span class="param-arrow">70% strength</span>
+            <span class="param-target" style="color:var(--yellow);">~7 days</span>
+          </div>
+          <div class="dose-result">Below freezing the clock <strong>pauses</strong> until it warms</div>
+        </div>
+      </div>
+      <p class="disclaimer-small">Estimates only, based on the Nurse-Saul maturity method. Surface hardness does not mean full strength. Verify structural pours with cylinder breaks.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features-section" id="features">
+  <div class="container">
+    <p class="section-label">Features</p>
+    <h2>Built for pours in any climate</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(74,158,255,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3>Today's Strength</h3>
+        <p>Your pour's estimated strength right now as a percentage and PSI, with the reason — including whether cold weather has stalled the gain.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(74,158,255,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+        </div>
+        <h3>Maturity Method</h3>
+        <p>Strength is modeled from temperature accumulated over time (Nurse-Saul), factoring cement type, water-cement ratio, thickness, and element.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(52,211,153,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M4 6h12l-2 3 2 3H4"/></svg>
+        </div>
+        <h3>Milestone Timeline</h3>
+        <p>See when each pour reaches strip, walk, drive, and full design strength — based on your actual local temperature and the forecast ahead. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(74,158,255,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>
+        </div>
+        <h3>Multiple Pours</h3>
+        <p>Track several pours at once — a driveway and two footings on the same day each reach milestones at different times. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(248,113,113,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
+        </div>
+        <h3>Freeze & Milestone Alerts</h3>
+        <p>Push notifications when a milestone is reached, and a warning when temperature drops below freezing and the cure stalls. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(139,145,154,0.12);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h3>Works Offline</h3>
+        <p>No account, no cloud. Enter temperature manually when you have no signal at the job site. All data stored locally on device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="brands-section">
+  <div class="container">
+    <p class="section-label">Handles Every Pour</p>
+    <h2>Elements and mixes</h2>
+    <div class="brands-grid">
+      <span class="brand-tag">Slab</span>
+      <span class="brand-tag">Footing</span>
+      <span class="brand-tag">Wall</span>
+      <span class="brand-tag">Column</span>
+      <span class="brand-tag">Driveway</span>
+      <span class="brand-tag">Patio</span>
+      <span class="brand-tag">Type I Portland</span>
+      <span class="brand-tag">Type III High-Early</span>
+      <span class="brand-tag">GGBS / Slag</span>
+      <span class="brand-tag">Fly Ash / PFA</span>
+      <span class="brand-tag">Accelerator</span>
+      <span class="brand-tag">Retarder</span>
+    </div>
+  </div>
+</section>
+
+<section class="how-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">How It Works</p>
+    <h2>Enter the pour. Get the timeline.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Enter your pour</h3>
+        <p>PSI, cement type, water-cement ratio, thickness, and element</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Pull local temperature</h3>
+        <p>Concrete Cure accumulates maturity hour by hour from your weather</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>See the milestones</h3>
+        <p>Strip, walk, drive, and full strength — each with a date or ETA</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Stop guessing.<br><span style="color:var(--accent);">Strip at the right time.</span></h2>
+    <p>Free to use. Pro features $4.99/month.</p>
+    <a href="#" class="btn btn-primary" style="font-size:17px;padding:16px 36px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on the App Store
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:naruto0414@gmail.com">Support</a>
+    </div>
+    <p>© 2026 osk. All rights reserved.</p>
+    <p style="margin-top:8px;font-size:12px;">Concrete Cure provides strength estimates based on the maturity method and local temperature. It is not a substitute for guidance from a qualified engineer or physical strength testing such as cylinder breaks.</p>
+  </div>
+</footer>
+
+</body>
+</html>
